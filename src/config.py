@@ -25,6 +25,12 @@ class Config:
         self.default_leverage: int = int(os.getenv('DEFAULT_LEVERAGE', '10'))
         self.margin_type: str = os.getenv('MARGIN_TYPE', 'ISOLATED').upper()
         
+        # DEX Settings
+        self.rpc_url: str = os.getenv('RPC_URL', '')
+        self.private_key: str = os.getenv('PRIVATE_KEY', '')
+        self.dex_router_address: str = os.getenv('DEX_ROUTER_ADDRESS', '')
+        self.executor_contract_address: str = os.getenv('EXECUTOR_CONTRACT_ADDRESS', '')
+        
         # API Endpoints
         if self.use_testnet:
             self.base_url = 'https://testnet.binancefuture.com'
@@ -36,23 +42,31 @@ class Config:
     
     def validate(self):
         """Validate configuration parameters"""
+        # Binance validation (optional if using only DEX)
         if not self.api_key or self.api_key == 'your_api_key_here':
-            raise ValueError(
-                "BINANCE_API_KEY not set. Please configure your .env file. "
-                "Copy .env.example to .env and add your API credentials."
-            )
+            logger.warning("BINANCE_API_KEY not set. Binance features will be disabled.")
         
         if not self.api_secret or self.api_secret == 'your_api_secret_here':
-            raise ValueError(
-                "BINANCE_API_SECRET not set. Please configure your .env file. "
-                "Copy .env.example to .env and add your API credentials."
-            )
-        
+            logger.warning("BINANCE_API_SECRET not set. Binance features will be disabled.")
+
+        # DEX Validation
+        if not self.rpc_url:
+            logger.warning("RPC_URL not set. On-chain features will be disabled.")
+            
         if self.default_leverage < 1 or self.default_leverage > 125:
             raise ValueError(f"Invalid leverage: {self.default_leverage}. Must be between 1 and 125.")
         
         if self.margin_type not in ['ISOLATED', 'CROSSED']:
             raise ValueError(f"Invalid margin type: {self.margin_type}. Must be ISOLATED or CROSSED.")
+    
+    def get_dex_config(self) -> Dict:
+        """Get DEX related configuration"""
+        return {
+            'rpc_url': self.rpc_url,
+            'private_key': self.private_key,
+            'router_address': self.dex_router_address,
+            'executor_address': self.executor_contract_address
+        }
     
     def get_api_credentials(self) -> tuple[str, str]:
         """Get API credentials as tuple"""

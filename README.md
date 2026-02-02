@@ -1,6 +1,12 @@
-# Binance Futures Order Bot
+# On-Chain DEX Trading Bot with TWAP Execution (EVM + Solidity)
 
-A comprehensive CLI-based trading bot for Binance USDT-M Futures supporting multiple order types with robust logging, validation, and documentation.
+A comprehensive trading bot for Binance USDT-M Futures and EVM Decentralized Exchanges (DEXs).
+
+## Blockchain Integration
+
+This project includes an on-chain execution layer implemented in Solidity.
+The bot interacts with EVM-based testnets, executing swaps on Uniswap-style AMMs via a deployed smart contract (`TWAPExecutor`).
+The system is tested using Foundry unit tests and Echidna-based invariant tests.
 
 ## 🚀 Features
 
